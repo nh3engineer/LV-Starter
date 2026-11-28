@@ -21,6 +21,7 @@ import {
   speichereEinstellungen,
 } from "./speicher";
 import { useProjekt } from "./useProjekt";
+import { dateienAusGoogleDrive, GOOGLE_STANDARD, googleKonfiguriert, googleVorladen, type GoogleZugang } from "./googleDrive";
 
 const EINHEITEN = ["Stk", "psch", "m", "m²", "m³", "kg", "t", "h", "St", "lfm", "Satz"];
 
@@ -37,6 +38,30 @@ export function App() {
   const [exportOffen, setExportOffen] = useState(false);
   const pdfInput = useRef<HTMLInputElement>(null);
   const projektInput = useRef<HTMLInputElement>(null);
+
+  const google: GoogleZugang = {
+    clientId: einstellungen.googleClientId || GOOGLE_STANDARD.clientId,
+    apiKey: einstellungen.googleApiKey || GOOGLE_STANDARD.apiKey,
+  };
+  const [driveLaedt, setDriveLaedt] = useState(false);
+  useEffect(() => googleVorladen(google), [google.clientId, google.apiKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const ausGoogleDrive = async () => {
+    if (!googleKonfiguriert(google)) {
+      setMeldung("Google Drive ist noch nicht eingerichtet. Bitte Client-ID und API-Schlüssel in den Einstellungen eintragen.");
+      setZeigeEinstellungen(true);
+      return;
+    }
+    setDriveLaedt(true);
+    try {
+      const dateien = await dateienAusGoogleDrive(google);
+      if (dateien.length) setImportDateien(dateien);
+    } catch (e) {
+      setMeldung((e as Error).message);
+    } finally {
+      setDriveLaedt(false);
+    }
+  };
 
   const vorlagen = useMemo(() => [...eigeneVorlagen, ...STANDARD_VORLAGEN], [eigeneVorlagen]);
   const nummern = useMemo(() => nummeriere(projekt.wurzel, projekt.nummerierung), [projekt]);
@@ -229,6 +254,9 @@ export function App() {
         <span className="trenner" />
         <button className="primaer" onClick={() => pdfInput.current?.click()}>
           Datenblätter importieren
+        </button>
+        <button onClick={ausGoogleDrive} disabled={driveLaedt} title="PDF-Datenblätter direkt aus Google Drive laden">
+          {driveLaedt ? "Google Drive …" : "Aus Google Drive"}
         </button>
         <div className="menue">
           <button onClick={() => setExportOffen((x) => !x)}>Export ▾</button>

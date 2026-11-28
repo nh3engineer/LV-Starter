@@ -10,6 +10,8 @@ export interface Einstellungen {
   apiKey: string;
   kiVerwenden: boolean;
   leitfabrikatVorschlagen: boolean;
+  googleClientId: string;
+  googleApiKey: string;
 }
 
 function lies<T>(key: string): T | null {
@@ -36,6 +38,8 @@ export const ladeEinstellungen = (): Einstellungen => ({
   apiKey: "",
   kiVerwenden: true,
   leitfabrikatVorschlagen: false,
+  googleClientId: "",
+  googleApiKey: "",
   ...(lies<Partial<Einstellungen>>(K_EINST) ?? {}),
 });
 export const speichereEinstellungen = (e: Einstellungen) => schreibe(K_EINST, e);

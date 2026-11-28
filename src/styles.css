@@ -144,3 +144,4 @@ table.tech td.knoepfe { width: 70px; white-space: nowrap; }
   .haupt { grid-template-columns: 1fr; grid-template-rows: 45vh 1fr; }
   .raster, .raster.drei, .raster.vier { grid-template-columns: 1fr; }
 }
+.modal h3.abschnitt { margin: 18px 0 0; font-size: 13px; color: var(--blau); text-transform: uppercase; letter-spacing: .03em; }
