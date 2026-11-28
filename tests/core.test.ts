@@ -150,3 +150,16 @@ describe("Export", () => {
     expect(blob.size).toBeGreaterThan(4000);
   });
 });
+
+import { appIdAusClientId, googleKonfiguriert } from "../src/ui/googleDrive";
+
+describe("Google Drive", () => {
+  it("liest die Projektnummer aus der Client-ID", () => {
+    expect(appIdAusClientId("123456789012-abcdef.apps.googleusercontent.com")).toBe("123456789012");
+    expect(appIdAusClientId("falsch")).toBe("");
+  });
+  it("erkennt fehlende Zugangsdaten", () => {
+    expect(googleKonfiguriert({ clientId: "", apiKey: "x" })).toBe(false);
+    expect(googleKonfiguriert({ clientId: "1-a", apiKey: "x" })).toBe(true);
+  });
+});

@@ -5,6 +5,7 @@ import { extrahiereMitKi, KI_MODELL, KiFehler } from "../core/kiExtraktion";
 import type { LVGruppe } from "../core/model";
 import { pdfText, zuBase64 } from "../core/pdfText";
 import { findeVorlage, type Vorlage } from "../core/vorlagen";
+import { GOOGLE_STANDARD } from "./googleDrive";
 import type { Einstellungen } from "./speicher";
 
 function Modal(props: { titel: string; onSchliessen: () => void; children: React.ReactNode; breit?: boolean }) {
@@ -58,6 +59,31 @@ export function EinstellungenDialog(props: {
         />
         Beim Import das Fabrikat aus dem Datenblatt als Leitfabrikat „o. glw.“ vorschlagen
       </label>
+      <h3 className="abschnitt">Google Drive</h3>
+      <label className="feld breit">
+        <span>Google OAuth Client-ID</span>
+        <input
+          autoComplete="off"
+          placeholder={GOOGLE_STANDARD.clientId || "1234567890-abc….apps.googleusercontent.com"}
+          value={e.googleClientId}
+          onChange={(x) => setE({ ...e, googleClientId: x.target.value.trim() })}
+        />
+      </label>
+      <label className="feld breit">
+        <span>Google API-Schlüssel</span>
+        <input
+          type="password"
+          autoComplete="off"
+          placeholder={GOOGLE_STANDARD.apiKey ? "(vorbelegt)" : "AIza…"}
+          value={e.googleApiKey}
+          onChange={(x) => setE({ ...e, googleApiKey: x.target.value.trim() })}
+        />
+      </label>
+      <p className="hinweis">
+        Einmalig in der Google Cloud Console anzulegen, Anleitung in der README des Projekts. Die App bekommt nur Zugriff auf
+        die Dateien, die du in der Google-Dateiauswahl ausdrücklich auswählst.
+      </p>
+      <h3 className="abschnitt">Datenschutz</h3>
       <p className="hinweis">
         Der Schlüssel bleibt nur in diesem Browser gespeichert. Beim KI-Auslesen wird das PDF direkt an die Claude-API von
         Anthropic geschickt, sonst verlassen keine Daten den Rechner. Einen Schlüssel gibt es unter console.anthropic.com.
